@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SebutLab · ฝึกและวิเคราะห์การออกเสียงมลายู</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f7;--card:#fff;--ink:#10242b;--mute:#5a6e75;--line:#d5dfe2;--teal:#1f6f78;--rec:#c8372f;--ok:#2a7d4f;--warn:#a86a00}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a1e;--card:#162429;--ink:#e6eef0;--mute:#93a8ae;--line:#2a3d44;--teal:#59b4be;--rec:#ff6b61;--ok:#6cc890;--warn:#f0b254}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans","Noto Sans Thai",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.5rem;margin:8px 0 0}.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:.9rem;color:var(--mute);margin:8px 0 2px}
+input[type=text],select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer}
+.chk{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:.9rem}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button.b{flex:1;min-width:130px;padding:12px;border-radius:10px;border:1px solid var(--teal);background:transparent;color:var(--teal);font:inherit;font-weight:600;cursor:pointer}
+button.fill{background:var(--teal);color:#fff}button.b:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 14px}.prog i{display:block;height:100%;background:var(--teal);width:0}
+.kind,.note{color:var(--mute);font-size:.85rem}
+.rumi{font-size:2rem;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.ipa{font-size:1.2rem;color:var(--teal);margin:0;overflow-wrap:anywhere}.th{color:var(--mute);margin:4px 0 8px}
+#phase{font-weight:600;margin:10px 0 4px}#phase.rec{color:var(--rec)}
+.meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--rec)}
+#fb{margin-top:10px}.ok{color:var(--ok)}.bad{color:var(--rec)}.warn{color:var(--warn)}
+.rp{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:var(--card);break-inside:avoid}
+.rp h3{margin:0 0 6px;font-size:1rem}
+.rp dl{display:grid;grid-template-columns:9.5em 1fr;gap:2px 10px;margin:0}.rp dt{color:var(--mute);font-size:.88rem}.rp dd{margin:0;overflow-wrap:anywhere}
+.blank{min-height:1.8em;border-bottom:1px solid var(--line)}
+.al{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}
+.c{display:inline-flex;flex-direction:column;align-items:center;min-width:1.8em;padding:1px 4px;border-radius:6px;border:1px solid var(--line);line-height:1.3}
+.c i{font-style:normal;color:var(--mute);font-size:.8rem}.c b{font-weight:400;font-size:1.1rem}
+.c.k{border-color:var(--teal);background:rgba(31,111,120,.18)}.c.o{border-color:var(--rec);background:rgba(200,55,47,.16)}
+.sum{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 12px;margin:8px 0}
+audio{width:100%;margin-top:6px}
+#sendst{margin:8px 0;min-height:1.5em}
+@media print{
+  body{background:#fff;color:#000;font-size:11pt}main{max-width:none;padding:0}.noprint{display:none!important}
+  .card,.rp{border-color:#999;background:#fff}.ipa,.rp dt{color:#000}.blank{border-bottom:1px solid #000}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>SebutLab</h1>
+<p class="sub noprint">ฟังตัวอย่าง พูดตาม ระบบบันทึกและไปข้อถัดไปให้เอง</p>
+
+<section class="card noprint" id="setup">
+  <label for="sid">รหัสนักศึกษา</label><input id="sid" type="text" inputmode="numeric" autocomplete="off">
+  <label for="sname">ชื่อ-นามสกุล</label><input id="sname" type="text" autocomplete="off">
+  <label class="chk"><input id="consent" type="checkbox"><span>ฉันยินยอมให้บันทึกเสียงและข้อมูลนี้เพื่อการเรียนและงานวิจัย โดยใช้ผลแบบไม่ระบุตัวตน</span></label>
+  <p class="note">เมื่อกดเริ่ม เบราว์เซอร์จะขอสิทธิ์ไมค์ แต่ละข้อ: ฟังตัวอย่าง → พูดเมื่อเห็นแถบสีแดง → ระบบหยุดอัดเองเมื่อคุณพูดจบ แล้วถอด IPA ให้บนเครื่อง ครั้งแรกจะโหลดโมเดลหลายร้อย MB ควรใช้ Wi-Fi และเว้นเวลารอผลแต่ละข้อ</p>
+  <div class="row"><button class="b fill" id="start">เริ่มชุดฝึก</button></div>
+  <p id="setupmsg" class="bad"></p>
+  <details id="demo">
+    <summary><b>🧪 โหมดสาธิต:</b> เทียบ IPA ด้วยมือ (ไม่ต้องอัดเสียง)</summary>
+    <label for="dsel">เลือกข้อ</label><select id="dsel"></select>
+    <p class="ipa" id="dtgt"></p>
+    <label for="din">IPA ที่ได้ยิน (พิมพ์ติดกัน เช่น namɔ หรือเว้นวรรคทีละเสียงก็ได้)</label>
+    <input id="din" type="text" autocomplete="off" spellcheck="false">
+    <div class="row" style="margin-top:8px"><button class="b" id="dex">ตัวอย่างสมมติ</button><button class="b fill" id="dgo">เทียบ</button></div>
+    <div id="dout" style="margin-top:8px"></div>
+  </details>
+</section>
+
+<section id="run" class="noprint" hidden>
+  <div class="note" id="pnum"></div><div class="prog"><i id="pbar"></i></div>
+  <div class="card">
+    <div class="kind" id="kind"></div><div class="rumi" id="rumi"></div>
+    <p class="ipa" id="ipa"></p><p class="th" id="th"></p>
+    <p id="phase" role="status"></p><div class="meter"><i id="meter"></i></div>
+    <div id="fb" aria-live="polite"></div>
+    <div class="row" id="rv" hidden style="margin-top:10px">
+      <button class="b" id="retry">↺ อัดข้อนี้ใหม่</button><button class="b fill" id="next">ข้อถัดไป ▶</button>
+    </div>
+  </div>
+  <p class="note" id="voicenote" hidden>เครื่องนี้ไม่พบเสียง ms-MY ตัวอย่างอาจฟังเพี้ยน</p>
+</section>
+
+<section id="report" hidden>
+  <div class="card">
+    <h2 style="margin:0 0 4px">ใบแสดงผลการออกเสียง</h2>
+    <div id="meta"></div><div class="sum" id="sum"></div>
+    <p class="note">IPA เป้าหมาย = เกณฑ์เสียงมาตรฐาน (ITEMS) ส่วน "IPA จากเสียงที่อัด" ถอดจากเสียงโดยตรงด้วยโมเดลรู้จำหน่วยเสียง ไม่ผ่าน Rumi แล้วปรับสัญลักษณ์ให้อยู่ในชุดของ Kelantan–Pattani Malay (Wikipedia; Nawanit 1989, Adi Yasran 2010, Wu 2023) สัญลักษณ์นอกชุดจะแจ้งไว้ ผลเป็นระดับหน่วยเสียงจากโมเดลหลายภาษา ไม่ใช่ narrow ละเอียด และอาจคลาดเคลื่อน ใช้เป็นข้อมูลตั้งต้นให้ผู้เชี่ยวชาญตรวจในช่องด้านล่าง ตารางเทียบ: แถวบน = มาตรฐาน แถวล่าง = ที่ได้ยิน สีฟ้า = ตรงรูปที่ตาราง KPM ทำนาย สีแดง = ต่างแบบอื่น ∅ = ไม่มีเสียง</p>
+  </div>
+  <div id="items"></div>
+  <div class="card noprint">
+    <div class="row">
+      <button class="b fill" id="sendall">⬆️ ส่งทั้งหมด</button>
+      <button class="b" id="print">🖨️ พิมพ์ / บันทึก PDF</button>
+      <button class="b" id="csv">⬇️ ดาวน์โหลด CSV</button>
+    </div>
+    <p id="sendst" role="status"></p>
+  </div>
+</section>
+</main>
+
+<script>
+const CONFIG = {
+  ENDPOINT: "",      // URL Apps Script (…/exec) เว้นว่าง = ไม่ส่ง เก็บในเครื่อง พิมพ์และดาวน์โหลดได้
+  KEY: "change-me",  // ต้องตรงกับ SHARED_KEY ใน Code.gs
+  USE_ASR: false,    // IPA ถอดจากเสียงโดยตรงแล้ว ASR เป็นแค่ตัวเสริม เปิดเป็น true ถ้าต้องการ (บนมือถืออาจชนกับการอัดเสียง)
+  ONDEVICE: true,    // ถอด IPA บนเครื่องในเบราว์เซอร์ ไม่ต้องมีเซิร์ฟเวอร์ (ครั้งแรกโหลดโมเดลหลายร้อย MB ควรใช้ Wi-Fi)
+  PHONE_ENDPOINT: "", // (ไม่บังคับ) URL เซิร์ฟเวอร์ถอด IPA ดู app.py ถ้าใส่ จะใช้เซิร์ฟเวอร์แทนการถอดบนเครื่อง
+  PHONE_KEY: "change-me" // ต้องตรงกับ SEBUT_KEY ฝั่งเซิร์ฟเวอร์
+};
+// ph = IPA เชิงสัทศาสตร์ของเป้าหมาย (รูปคำเดี่ยว, เสียงมาตรฐาน/baku) แยกคำด้วยช่องว่างให้ตรงกับ rumi ผู้เชี่ยวชาญตรวจแก้ได้
+const ITEMS = [
+  {id:"w01",kind:"คำ",rumi:"nama",ph:"na.ma",th:"ชื่อ"},
+  {id:"w02",kind:"คำ",rumi:"saya",ph:"sa.ja",th:"ฉัน/ผม"},
+  {id:"w03",kind:"คำ",rumi:"tahun",ph:"ta.hun",th:"ปี"},
+  {id:"w04",kind:"คำ",rumi:"kawan",ph:"ka.wan",th:"เพื่อน"},
+  {id:"w05",kind:"คำ",rumi:"asrama",ph:"ʔas.ra.ma",th:"หอพัก"},
+  {id:"w06",kind:"คำ",rumi:"tinggal",ph:"tiŋ.ɡal",th:"อาศัยอยู่"},
+  {id:"w07",kind:"คำ",rumi:"berasal",ph:"bə.ra.sal",th:"มาจาก"},
+  {id:"w08",kind:"คำ",rumi:"Beliau",ph:"bə.li.aw",th:"ท่าน"},
+  {id:"w09",kind:"คำ",rumi:"pensyarah",ph:"pən.ʃa.rah",th:"อาจารย์"},
+  {id:"s01",kind:"ประโยค",rumi:"Nama saya Siti.",ph:"na.ma sa.ja si.ti",th:"ชื่อของฉันคือซีตี"},
+  {id:"s02",kind:"ประโยค",rumi:"Saya berasal dari Pattani.",ph:"sa.ja bə.ra.sal da.ri pa.ta.ni",th:"ฉันมาจากปัตตานี"},
+  {id:"s03",kind:"ประโยค",rumi:"Saya tinggal di asrama.",ph:"sa.ja tiŋ.ɡal di ʔas.ra.ma",th:"ฉันอาศัยอยู่ที่หอพัก"},
+  {id:"s04",kind:"ประโยค",rumi:"Beliau ialah pensyarah kami.",ph:"bə.li.aw ʔi.a.lah pən.ʃa.rah ka.mi",th:"ท่านคืออาจารย์ของพวกเรา"}
+];
+
+const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
+const words = s => s.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const MIMES = ["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus","audio/webm"];
+const mime = (window.MediaRecorder && MIMES.find(m => MediaRecorder.isTypeSupported(m))) || "";
+let micStream, ac, an, results = [], user = {}, sessionId = "", startedAt = null, skipNext = null;
+
+try { $("sid").value = localStorage.getItem("sl_id") || ""; $("sname").value = localStorage.getItem("sl_name") || ""; } catch (e) {}
+
+function voice() {
+  const v = speechSynthesis.getVoices();
+  return v.find(x => x.lang.replace("_", "-").toLowerCase() === "ms-my") || v.find(x => x.lang.toLowerCase().startsWith("ms")) || null;
+}
+function speakAsync(text, rate) {
+  return new Promise(res => {
+    if (!("speechSynthesis" in window)) return res();
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text), v = voice();
+    u.lang = "ms-MY"; if (v) u.voice = v; u.rate = rate; $("voicenote").hidden = !!v;
+    u.onend = u.onerror = () => res(); speechSynthesis.speak(u); setTimeout(res, 8000);
+  });
+}
+function rms() { const b = new Float32Array(an.fftSize); an.getFloatTimeDomainData(b); let s = 0; for (const x of b) s += x * x; return Math.sqrt(s / b.length); }
+
+function capture(item) {
+  return new Promise(resolve => {
+    const chunks = [], mr = new MediaRecorder(micStream, mime ? { mimeType: mime } : undefined);
+    mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+    let alts = [], asrErr = "", asr = null, asrDone = Promise.resolve();
+    if (CONFIG.USE_ASR && SR) {
+      asr = new SR(); asr.lang = "ms-MY"; asr.maxAlternatives = 3; asr.interimResults = false;
+      asrDone = new Promise(rs => {
+        asr.onresult = e => { alts = [...e.results[0]].map(a => ({ t: a.transcript.trim(), c: +(a.confidence || 0).toFixed(2) })); };
+        asr.onerror = e => { asrErr = e.error; }; asr.onend = rs;
+      });
+      try { asr.start(); } catch (e) { asrErr = "start"; }
+    } else asrErr = SR ? "off" : "unsupported";
+    mr.start(); const t0 = Date.now(), word = item.kind === "คำ", maxMs = word ? 6000 : 12000, tail = word ? 1100 : 1500;
+    let started = 0, lastVoice = 0, floorSum = 0, floorN = 0, thr = 0.03;
+    const iv = setInterval(() => {
+      const t = Date.now() - t0, v = rms(); $("meter").style.width = Math.min(100, v * 600) + "%";
+      if (t < 250) { floorSum += v; floorN++; thr = Math.max(0.025, Math.min(0.08, (floorSum / floorN) * 3)); return; }
+      if (v > thr) { if (!started) started = t; lastVoice = t; }
+      if ((started && t - lastVoice > tail) || t > maxMs || (!started && t > 6000)) {
+        clearInterval(iv); $("meter").style.width = "0"; mr.stop(); try { asr && asr.stop(); } catch (e) {}
+      }
+    }, 50);
+    mr.onstop = async () => {
+      await Promise.race([asrDone, sleep(1500)]);
+      resolve({ blob: new Blob(chunks, { type: mr.mimeType || mime || "audio/webm" }), dur: +((Date.now() - t0) / 1000).toFixed(1), nospeech: !started, alts, asrErr });
+    };
+  });
+}
+
+// ---- ถอด IPA บนเครื่อง (onnxruntime-web + wav2vec2 espeak-IPA, ไม่ใช้เซิร์ฟเวอร์) ----
+const ORT_V = "1.20.1", MODEL_BASE = "https://huggingface.co/sadda-speech/wav2vec2-espeak-ctc/resolve/main/";
+let ortSession = null, ortVocab = [], modelP = null;
+const rphMsg = t => { const e = $("rph"); if (e) e.textContent = t; };
+function loadModel() {
+  if (ortSession) return Promise.resolve();
+  return modelP || (modelP = _loadModel().catch(e => { modelP = null; throw e; }));
+}
+async function _loadModel() {
+  if (!window.ort) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_V}/dist/ort.min.js`; sc.onload = ok; sc.onerror = () => no(new Error("โหลด onnxruntime ไม่ได้")); document.head.appendChild(sc); });
+  ort.env.wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_V}/dist/`; ort.env.wasm.numThreads = 1;
+  const vj = await (await fetch(MODEL_BASE + "vocab.json")).json();
+  ortVocab = []; Object.keys(vj).forEach(k => { ortVocab[vj[k]] = k; });
+  const url = MODEL_BASE + "model.onnx", cache = "caches" in window ? await caches.open("sebutlab-model") : null;
+  let resp = cache ? await cache.match(url) : null, buf;
+  if (resp) buf = await resp.arrayBuffer();
+  else {
+    const r = await fetch(url); if (!r.ok) throw new Error("โหลดโมเดลไม่ได้ (" + r.status + ")");
+    const total = +r.headers.get("content-length") || 0, rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; rphMsg(`⏳ โหลดโมเดลครั้งแรก ${Math.round(got / 1048576)}${total ? "/" + Math.round(total / 1048576) : ""} MB (ครั้งเดียว)`); }
+    const blob = new Blob(parts); if (cache) { try { await cache.put(url, new Response(blob)); } catch (e) {} }
+    buf = await blob.arrayBuffer();
+  }
+  rphMsg("⏳ เตรียมโมเดล…");
+  ortSession = await ort.InferenceSession.create(new Uint8Array(buf), { executionProviders: ["wasm"] });
+}
+async function onDevice(f) {
+  try {
+    await loadModel(); rphMsg("⏳ กำลังถอด IPA บนเครื่อง (อาจใช้ 20–60 วินาที)…"); await sleep(50);
+    let m = 0; for (const x of f) m += x; m /= f.length;
+    let v = 0; for (const x of f) v += (x - m) * (x - m);
+    const sd = Math.sqrt(v / f.length) + 1e-7, input = new Float32Array(f.length);
+    for (let i = 0; i < f.length; i++) input[i] = (f[i] - m) / sd;
+    const out = await ortSession.run({ [ortSession.inputNames[0]]: new ort.Tensor("float32", input, [1, input.length]) });
+    const lg = out[ortSession.outputNames[0]]; if (lg.type !== "float32") throw new Error("เอาต์พุตเป็น " + lg.type);
+    const T = lg.dims[1], V = lg.dims[2], d = lg.data, toks = []; let prev = -1;
+    for (let t = 0; t < T; t++) {
+      let b = 0, bv = -Infinity; for (let k = 0; k < V; k++) { const x = d[t * V + k]; if (x > bv) { bv = x; b = k; } }
+      if (b !== prev && b !== 0) toks.push(ortVocab[b]); prev = b;
+    }
+    return { ipa: toks.filter(t => t && t.trim() && !/^<.*>$/.test(t) && t !== "|").join(" ") };
+  } catch (e) { return { err: "บนเครื่อง: " + (e.message || e.name) }; }
+}
+async function getPhones(blob) {
+  if (!CONFIG.PHONE_ENDPOINT && !CONFIG.ONDEVICE) return { err: "no-endpoint" };
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const a = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close();
+    const off = new OfflineAudioContext(1, Math.max(1600, Math.ceil(a.duration * 16000)), 16000);
+    const s = off.createBufferSource(); s.buffer = a; s.connect(off.destination); s.start();
+    const f = (await off.startRendering()).getChannelData(0), pcm = new Int16Array(f.length);
+    if (!CONFIG.PHONE_ENDPOINT) return await onDevice(f);
+    for (let i = 0; i < f.length; i++) pcm[i] = Math.max(-1, Math.min(1, f[i])) * 32767;
+    const u8 = new Uint8Array(pcm.buffer); let bin = "";
+    for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 25000);
+    const res = await fetch(CONFIG.PHONE_ENDPOINT.replace(/\/$/, "") + "/ipa", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: JSON.stringify({ key: CONFIG.PHONE_KEY, pcm: btoa(bin) }) });
+    clearTimeout(to); const j = await res.json();
+    return j.ok ? { ipa: j.ipa } : { err: j.error || "error" };
+  } catch (e) { return { err: e.name === "AbortError" ? "timeout" : "fail" }; }
+}
+// สัญกรณ์ตามตาราง Kelantan–Pattani Malay (Wikipedia: Nawanit 1989; Adi Yasran 2010; Wu 2023)
+// ถอดจากเสียงโดยตรง ไม่ผ่าน Rumi และไม่แก้ผลด้วยกฎมลายูมาตรฐาน เพียงปรับสัญลักษณ์ให้อยู่ในชุดเดียวกัน
+const KPM_SYM = new Set("m n ɲ ŋ p t c ɟ k ʔ b d ɡ s x h ɣ z r w j l i e ɛ a ɔ o u ə ɨ ɑ ɐ".split(" "));
+const KPM_MAP = { g: "ɡ", "tʃ": "c", "t͡ʃ": "c", "dʒ": "ɟ", "d͡ʒ": "ɟ", "c͡ç": "c", "ɟ͡ʝ": "ɟ" }; // ตัวเลือกสัญกรณ์ ปรับได้
+function kpm(ipa) {
+  const toks = ipa.trim().split(/\s+/).filter(t => t && !/^[ˈˌ|.]+$/.test(t)).map(t => KPM_MAP[t] || t);
+  const off = toks.filter(t => ![...t.normalize("NFD").replace(/[\u0300-\u036f\u0361\u02d0\u02d1]/g, "")].every(ch => KPM_SYM.has(ch)));
+  return { str: toks.join(""), toks, off: [...new Set(off)] };
+}
+function kpmFeatures(toks) {
+  const f = [], last = toks[toks.length - 1];
+  if (toks.includes("ɣ")) f.push("ɣ");
+  if (toks.some(t => t === "c" || t === "ɟ")) f.push("c/ɟ");
+  if (toks.some(t => /\u0303/.test(t.normalize("NFD")))) f.push("สระนาสิก");
+  if (last === "ʔ") f.push("ʔ ท้ายเสียง");
+  if (last === "ɔ") f.push("ɔ ท้ายเสียง");
+  return f;
+}
+// ---- เทียบ IPA เป้าหมาย (มาตรฐาน) กับ IPA ที่ได้ยิน (สัญกรณ์ KPM) ทีละเสียง ----
+const VOW = "aeiouəɛɔɨɑɐ";
+const base = x => x.normalize("NFD").replace(/[\u0300-\u036f\u0361\u02d0]/g, "");
+function segs(ph) { // รูปเป้าหมายมี "." แบ่งพยางค์และช่องว่างแบ่งคำ จึงรู้ตำแหน่ง coda/ท้ายคำ
+  const out = [];
+  ph.split(" ").forEach(w => {
+    const start = out.length;
+    w.split(".").forEach(sy => {
+      const ch = []; for (const c of sy) { if (/[\u0300-\u036f\u0361]/.test(c) && ch.length) ch[ch.length - 1] += c; else ch.push(c); }
+      const v = ch.findIndex(c => VOW.includes(c[0]));
+      ch.forEach((c, i) => out.push({ s: c, coda: v > -1 && i > v }));
+    });
+    const end = out.length - 1;
+    for (let i = start; i <= end; i++) Object.assign(out[i], { init: i === start, wfinal: i === end, pv: i > start ? out[i - 1].s : "", nx: i < end ? out[i + 1].s : "", nxFinal: i + 1 === end });
+  });
+  return out;
+}
+function align(T, H) {
+  const n = T.length, m = H.length, D = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  const sub = (t, h) => t.s === h ? 0 : base(t.s) === base(h) ? 0.3 : (VOW.includes(base(t.s)[0]) === VOW.includes(base(h)[0])) ? 0.6 : 1.4;
+  for (let i = 1; i <= n; i++) D[i][0] = i;
+  for (let j = 1; j <= m; j++) D[0][j] = j;
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) D[i][j] = Math.min(D[i - 1][j - 1] + sub(T[i - 1], H[j - 1]), D[i - 1][j] + 1, D[i][j - 1] + 1);
+  const ops = []; let i = n, j = m;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && D[i][j] === D[i - 1][j - 1] + sub(T[i - 1], H[j - 1])) { ops.push({ t: T[i - 1], h: H[j - 1] }); i--; j--; }
+    else if (i > 0 && D[i][j] === D[i - 1][j] + 1) { ops.push({ t: T[i - 1], h: null }); i--; }
+    else { ops.push({ t: null, h: H[j - 1] }); j--; }
+  }
+  return ops.reverse();
+}
+function why(t, h) { // รูปที่ตาราง Kelantan–Pattani Malay ทำนาย (มาตรฐาน → KPM)
+  if (!t) return "";
+  const s = t.s, hh = h || "", hb = base(hh), nas = /\u0303/.test(hh.normalize("NFD"));
+  if (t.coda && "kpt".includes(s) && hh === "ʔ") return "ท้ายพยางค์ k/p/t → ʔ";
+  if (s === "r" && hh === "ɣ") return "r → ɣ";
+  if (s === "r" && t.coda && h == null) return "r ท้ายพยางค์หาย";
+  if (s === "l" && t.wfinal && t.coda && h == null) return "l ท้ายคำหาย";
+  if ((s === "s" || s === "f") && t.coda && t.wfinal && hh === "h") return "s/f ท้ายคำ → h";
+  if (s === "ʃ" && hh === "s") return "ʃ → s (ไม่อยู่ในชุด KPM)";
+  if (s === "a" && (t.wfinal || ((t.nx === "h" || t.nx === "k") && t.nxFinal)) && hh === "ɔ") return "a ท้ายคำ → ɔ";
+  if (s === "a" && (t.nx === "n" || t.nx === "ŋ") && t.nxFinal && hb === "ɛ" && nas) return "an/aŋ ท้ายคำ → ɛ̃";
+  if ((s === "n" || s === "ŋ") && t.wfinal && t.pv === "a" && h == null) return "n/ŋ หลัง a → สระนาสิก";
+  if ((s === "m" || s === "n") && t.wfinal && t.pv && t.pv !== "a" && hh === "ŋ") return "m/n ท้ายคำ → ŋ";
+  if ((s === "w" || s === "j") && t.coda && t.wfinal && t.pv === "a" && h == null) return "ai/au ท้ายคำ → a";
+  return "";
+}
+function compare(it, toks) { // ʔ นำคำสระต้นไม่นับ เพราะไม่แน่ว่าเปล่งหรือไม่
+  const ops = align(segs(it.ph).filter(t => !(t.init && t.s === "ʔ")), toks); let nm = 0, nk = 0, no = 0; const diff = [];
+  ops.forEach(o => {
+    if (o.t && o.h === o.t.s) { o.cls = "m"; nm++; return; }
+    o.why = why(o.t, o.h); o.cls = o.why ? "k" : "o"; if (o.why) nk++; else no++;
+    diff.push((o.t ? o.t.s : "∅") + ">" + (o.h == null ? "∅" : o.h) + (o.why ? "(KPM)" : ""));
+  });
+  return { ops, nm, nk, no, txt: diff.join("; ") };
+}
+function cmpHTML(c) {
+  return '<div class="al">' + c.ops.map(o => `<span class="c ${o.cls}" title="${esc(o.why || "")}"><i>${esc(o.t ? o.t.s : "∅")}</i><b>${esc(o.h == null ? "∅" : o.h)}</b></span>`).join("") +
+    '</div><span class="note">ตรงมาตรฐาน ' + c.nm + " · ตรงรูป KPM " + c.nk + " · อื่น " + c.no + "</span>";
+}
+function score(item, heard) {
+  const tw = words(item.rumi), hw = words(heard); if (!hw.length) return 0;
+  const pool = hw.slice(); let m = 0; tw.forEach(w => { const k = pool.indexOf(w); if (k > -1) { m++; pool.splice(k, 1); } });
+  return Math.round(100 * m / tw.length);
+}
+function review(r) {
+  return new Promise(res => {
+    const manual = !r.recPh && !r.nospeech; // ไม่มี IPA จากเครื่อง → ให้พิมพ์เอง และไม่ข้ามข้ออัตโนมัติ
+    if (manual) {
+      $("fb").insertAdjacentHTML("beforeend", `<div style="margin-top:10px"><audio controls src="${URL.createObjectURL(r.blob)}"></audio>
+        <label for="manin">ฟังเสียงที่อัด แล้วพิมพ์ IPA ที่ได้ยิน (เช่น namɔ)</label>
+        <input type="text" id="manin" autocomplete="off" spellcheck="false">
+        <div class="row" style="margin-top:6px"><button class="b" id="mango">เทียบกับมาตรฐาน</button></div><div id="manout"></div></div>`);
+      const go = () => { setExpert(r, $("manin").value); $("manout").innerHTML = exHTML(r); };
+      $("mango").onclick = go; $("manin").onkeydown = e => { if (e.key === "Enter") go(); };
+    }
+    $("rv").hidden = false; const to = manual ? null : setTimeout(() => done("next"), 8000);
+    const done = a => { if (to) clearTimeout(to); if (manual) setExpert(r, $("manin").value); $("rv").hidden = true; res(a); };
+    $("retry").onclick = () => done("retry"); $("next").onclick = () => done("next");
+  });
+}
+function showItem(i) {
+  const it = ITEMS[i]; $("pnum").textContent = `ข้อ ${i + 1} จาก ${ITEMS.length}`; $("pbar").style.width = (i / ITEMS.length * 100) + "%";
+  $("kind").textContent = it.kind; $("rumi").textContent = it.rumi; $("ipa").textContent = "[" + it.ph + "]"; $("th").textContent = it.th;
+  $("fb").innerHTML = ""; $("phase").className = "";
+}
+async function runAll() {
+  for (let i = 0; i < ITEMS.length; i++) {
+    const it = ITEMS[i]; let tries = 0, r;
+    while (true) {
+      tries++; showItem(i);
+      $("phase").textContent = "🔊 ฟังตัวอย่าง…"; await speakAsync(it.rumi, 0.95); await sleep(400);
+      $("phase").textContent = "🎙️ พูดได้เลย"; $("phase").className = "rec";
+      r = await capture(it); $("phase").className = ""; $("phase").textContent = "บันทึกแล้ว";
+      const heard = r.alts[0] ? r.alts[0].t : "";
+      r.item = it; r.attempt = tries; r.heard = heard; r.conf = r.alts[0] ? r.alts[0].c : null;
+      r.match = score(it, heard);
+      const asrOff = r.asrErr && r.asrErr !== "no-speech" && !heard;
+      $("fb").innerHTML = r.nospeech ? `<span class="warn">ไม่ได้ยินเสียงพูด</span>`
+        : heard ? `ระบบได้ยิน: <b>${esc(heard)}</b><br><span class="note">ASR (Rumi) ตรง ${r.match}% ซึ่งปนผลภาษาถิ่น ไม่ใช่ความถูกต้อง</span>`
+        : r.asrErr === "off" ? "" : `<span class="warn">${asrOff ? "ระบบถอดเสียงอัตโนมัติไม่พร้อม (" + esc(r.asrErr) + ") แต่บันทึกเสียงไว้แล้ว" : "ระบบจับคำพูดไม่ได้ แต่บันทึกเสียงไว้แล้ว"}</span>`;
+      r.recPh = ""; r.recPhErr = ""; r.kpm = ""; r.kpmOff = []; r.kpmFeat = []; r.cmp = null;
+      if (!r.nospeech) {
+        $("fb").insertAdjacentHTML("beforeend", `<div id="rph" style="margin-top:8px">⏳ กำลังถอด IPA จากเสียงที่อัด…</div>`);
+        const p = await getPhones(r.blob); r.recPh = p.ipa || ""; r.recPhErr = p.err || ""; if (p.ipa) { const k = kpm(p.ipa); r.kpm = k.str; r.kpmOff = k.off; r.kpmFeat = kpmFeatures(k.toks); r.cmp = compare(it, k.toks); }
+        $("rph").innerHTML = p.ipa ? `IPA จากเสียงที่อัด (สัญกรณ์ KPM):<br><span class="ipa">[${esc(r.kpm)}]</span>${r.cmp ? "<br>เทียบกับมาตรฐาน (บน = มาตรฐาน, ล่าง = ที่ได้ยิน):" + cmpHTML(r.cmp) : ""}${r.kpmOff.length ? `<br><span class="warn">สัญลักษณ์นอกชุด KPM: ${esc(r.kpmOff.join(" "))}</span>` : ""}${r.kpmFeat.length ? `<br><span class="note">ลักษณะแบบ KPM ที่พบ: ${esc(r.kpmFeat.join(", "))}</span>` : ""}`
+          : `<span class="warn">${p.err === "no-endpoint" ? "โหมดถอดเสียงด้วยมือ: ฟังเสียงที่อัดแล้วพิมพ์ IPA ที่ได้ยินด้านล่าง" : "ถอด IPA อัตโนมัติไม่สำเร็จ (" + esc(p.err) + ") พิมพ์เองด้านล่างได้"}</span>`;
+      }
+      if (r.nospeech && tries < 2) { await sleep(1300); continue; }
+      if (await review(r) === "retry") continue;
+      break;
+    }
+    results[i] = r;
+  }
+  $("pbar").style.width = "100%"; $("run").hidden = true; buildReport();
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function setExpert(r, val) {
+  r.exRaw = val; const toks = tokenize(val);
+  if (!toks.length) { r.exKpm = ""; r.exOff = []; r.exCmp = null; return; }
+  const k = kpm(toks.join(" ")); r.exKpm = k.str; r.exOff = k.off; r.exCmp = compare(r.item, k.toks);
+}
+function exHTML(r) {
+  return r.exCmp ? `<span class="ipa">[${esc(r.exKpm)}]</span>${cmpHTML(r.exCmp)}${r.exOff.length ? `<span class="warn">นอกชุด KPM: ${esc(r.exOff.join(" "))}</span>` : ""}` : '<div class="blank"></div>';
+}
+function summary() {
+  const sum = key => { const t = { m: 0, k: 0, o: 0, n: 0 }; results.forEach(r => { const c = r[key]; if (c) { t.m += c.nm; t.k += c.nk; t.o += c.no; t.n++; } }); return t; };
+  const row = (label, t) => { const T = t.m + t.k + t.o; if (!T) return ""; const pc = x => Math.round(100 * x / T) + "%"; return `<div style="grid-column:1/-1"><b>${label}</b> (${t.n} ข้อ) · ตรงมาตรฐาน ${pc(t.m)} · ตรงรูป KPM ${pc(t.k)} · ต่างแบบอื่น ${pc(t.o)}</div>`; };
+  $("sum").innerHTML = row("เครื่องถอด", sum("cmp")) + row("ผู้เชี่ยวชาญถอด", sum("exCmp")) || '<div class="note" style="grid-column:1/-1">ยังไม่มี IPA ให้สรุป พิมพ์ที่ช่อง "ผู้เชี่ยวชาญถอดเสียง" ในแต่ละข้อได้ (ฟังเสียงที่อัดแล้วพิมพ์สิ่งที่ได้ยิน)</div>';
+}
+function bindExpert() {
+  document.querySelectorAll(".exgo").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, r = results[i];
+    setExpert(r, $("exin" + i).value); $("ex" + i).innerHTML = exHTML(r); summary();
+  });
+}
+function buildReport() {
+  $("report").hidden = false; const n = results.length, ok = results.filter(r => r.match === 100).length;
+  const hs = results.filter(r => r.conf != null), avgC = hs.length ? (hs.reduce((a, r) => a + r.conf, 0) / hs.length).toFixed(2) : "–";
+  $("meta").innerHTML = `${esc(user.name)} · รหัส ${esc(user.id)}<br><span class="note">${startedAt.toLocaleString("th-TH")} · เซสชัน ${sessionId}</span>`;
+  summary();
+  $("items").innerHTML = results.map((r, i) => `<article class="rp"><h3>ข้อ ${i + 1} · ${r.item.kind}</h3><dl>
+    <dt>เป้าหมาย (Rumi)</dt><dd>${esc(r.item.rumi)} <span class="note">(${esc(r.item.th)})</span></dd>
+    <dt>IPA เป้าหมาย</dt><dd class="ipa">[${esc(r.item.ph)}]</dd>
+    <dt>IPA จากเสียงที่อัด (KPM)</dt><dd class="ipa">${r.kpm ? "[" + esc(r.kpm) + "]" : '<span class="note">' + (r.recPhErr === "no-endpoint" ? "ยังไม่ได้ตั้ง PHONE_ENDPOINT จึงไม่มีผลจากเครื่อง" : r.recPhErr ? esc(r.recPhErr) : "–") + "</span>"}</dd>
+    <dt>เทียบกับมาตรฐาน</dt><dd>${r.cmp ? cmpHTML(r.cmp) : "–"}</dd>
+    <dt>สัญลักษณ์/ลักษณะ KPM</dt><dd>${r.kpmOff.length ? "นอกชุด KPM: " + esc(r.kpmOff.join(" ")) + "<br>" : ""}${r.kpmFeat.length ? "ลักษณะที่พบ: " + esc(r.kpmFeat.join(", ")) : (r.kpmOff.length ? "" : "–")}</dd>
+    <dt>ผลดิบจากโมเดล</dt><dd class="note">${r.recPh ? "[" + esc(r.recPh) + "]" : "–"}</dd>
+    <dt>ระบบได้ยิน (Rumi)</dt><dd>${r.heard ? esc(r.heard) + (r.conf != null ? ` <span class="note">(มั่นใจ ${r.conf})</span>` : "") : "–"}${r.alts.length > 1 ? `<br><span class="note">ทางเลือก: ${r.alts.slice(1).map(a => esc(a.t)).join(" | ")}</span>` : ""}</dd>
+    <dt>ASR (Rumi) ตรง</dt><dd>${r.heard ? r.match + "% (ปนผลภาษาถิ่น)" : "–"}</dd>
+    <dt>เสียงที่อัด</dt><dd>${r.dur} วินาที · ครั้งที่ ${r.attempt}${r.nospeech ? " · ไม่ได้ยินเสียง" : ""}${r.asrErr && !r.heard ? " · ASR: " + esc(r.asrErr) : ""}<audio class="noprint" controls src="${URL.createObjectURL(r.blob)}"></audio></dd>
+    <dt>ผู้เชี่ยวชาญถอดเสียง</dt><dd><div class="row noprint"><input type="text" id="exin${i}" value="${esc(r.exRaw || "")}" placeholder="ฟังเสียงที่อัด แล้วพิมพ์ IPA ที่ได้ยิน เช่น namɔ" autocomplete="off" spellcheck="false"><button class="b exgo" data-i="${i}" style="flex:0 0 auto;min-width:84px;padding:8px">เทียบ</button></div><div id="ex${i}">${exHTML(r)}</div></dd><dt>หมายเหตุ</dt><dd class="blank"></dd></dl></article>`).join("");
+  bindExpert();
+}
+
+function b64(b) { return new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(",")[1]); f.onerror = rej; f.readAsDataURL(b); }); }
+$("sendall").onclick = async () => {
+  if (!CONFIG.ENDPOINT) { $("sendst").textContent = "ยังไม่ได้ตั้ง ENDPOINT จึงไม่ได้ส่ง ใช้พิมพ์หรือดาวน์โหลด CSV ได้"; return; }
+  $("sendall").disabled = true; let fail = 0;
+  for (let i = 0; i < results.length; i++) {
+    const r = results[i]; if (r.sent) continue; $("sendst").textContent = `กำลังส่ง ${i + 1}/${results.length}…`;
+    try {
+      const res = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({
+        key: CONFIG.KEY, consent: true, sessionId, studentId: user.id, name: user.name, itemId: r.item.id, target: r.item.rumi, targetPh: r.item.ph,
+        asrText: r.heard, asrAlts: r.alts.map(a => a.t).join(" | "), asrConf: r.conf, recPh: r.recPh, kpm: r.kpm, kpmOff: r.kpmOff.join(" "), kpmFeat: r.kpmFeat.join(", "), segMatch: r.cmp ? r.cmp.nm : "", segKpm: r.cmp ? r.cmp.nk : "", segOther: r.cmp ? r.cmp.no : "", alignment: r.cmp ? r.cmp.txt : "", expKpm: r.exKpm || "", expSegMatch: r.exCmp ? r.exCmp.nm : "", expSegKpm: r.exCmp ? r.exCmp.nk : "", expSegOther: r.exCmp ? r.exCmp.no : "", expAlignment: r.exCmp ? r.exCmp.txt : "", asrErr: r.asrErr, match: r.match,
+        attempt: r.attempt, seconds: r.dur, mime: (r.blob.type || "audio/webm").split(";")[0], ua: navigator.userAgent, audio: await b64(r.blob) }) });
+      const j = await res.json(); if (!j.ok) throw new Error(j.error); r.sent = true;
+    } catch (e) { fail++; }
+  }
+  $("sendall").disabled = false;
+  $("sendst").textContent = fail ? `ส่งไม่สำเร็จ ${fail} ข้อ กดส่งอีกครั้งเพื่อส่งเฉพาะที่เหลือ` : "ส่งครบทุกข้อแล้ว";
+  $("sendst").className = fail ? "bad" : "ok";
+};
+$("print").onclick = () => window.print();
+$("csv").onclick = () => {
+  const H = ["session","studentId","name","item","kind","target","targetPhonetic","asrText","asrConfidence","recordedPhonesRaw","recordedKPM","nonKpmSymbols","kpmFeatures","segMatch","segKpm","segOther","alignment","expertKPM","expSegMatch","expSegKpm","expSegOther","expAlignment","matchPct","attempt","seconds","noSpeech","asrError"];
+  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const rows = results.map(r => [sessionId, user.id, user.name, r.item.id, r.item.kind, r.item.rumi, "[" + r.item.ph + "]", r.heard, r.conf, r.recPh ? "[" + r.recPh + "]" : "", r.kpm ? "[" + r.kpm + "]" : "", r.kpmOff.join(" "), r.kpmFeat.join(", "), r.cmp ? r.cmp.nm : "", r.cmp ? r.cmp.nk : "", r.cmp ? r.cmp.no : "", r.cmp ? r.cmp.txt : "", r.exKpm ? "[" + r.exKpm + "]" : "", r.exCmp ? r.exCmp.nm : "", r.exCmp ? r.exCmp.nk : "", r.exCmp ? r.exCmp.no : "", r.exCmp ? r.exCmp.txt : "", r.match, r.attempt, r.dur, r.nospeech, r.asrErr].map(q).join(","));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + [H.join(",")].concat(rows).join("\n")], { type: "text/csv" }));
+  a.download = `sebutlab_${user.id}_${sessionId}.csv`; a.click();
+};
+
+$("start").onclick = async () => {
+  const id = $("sid").value.trim(), name = $("sname").value.trim(), m = $("setupmsg");
+  if (!id || !name) return m.textContent = "กรอกรหัสนักศึกษาและชื่อก่อน";
+  if (!$("consent").checked) return m.textContent = "ติ๊กยินยอมก่อนเริ่ม";
+  try { localStorage.setItem("sl_id", id); localStorage.setItem("sl_name", name); } catch (e) {}
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (e) { return m.textContent = "เปิดไมโครโฟนไม่ได้ ตรวจสิทธิ์ไมค์ของเบราว์เซอร์ (ต้องเปิดผ่าน HTTPS)"; }
+  if (!window.MediaRecorder) return m.textContent = "เบราว์เซอร์นี้อัดเสียงไม่ได้ ลอง Chrome หรือ Safari รุ่นใหม่";
+  ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(micStream).connect(an);
+  if (ac.state === "suspended") ac.resume();
+  if ("speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance("")); // ปลดล็อกเสียงอ่านด้วยการกดของผู้ใช้
+  if (!CONFIG.PHONE_ENDPOINT && CONFIG.ONDEVICE) loadModel().catch(() => {});
+  user = { id, name }; sessionId = "S" + Date.now(); startedAt = new Date(); results = [];
+  $("setup").hidden = true; $("run").hidden = false; runAll();
+};
+
+// ---- โหมดสาธิต: พิมพ์ IPA ที่ได้ยินเอง แล้วดูตารางเทียบกับมาตรฐาน ----
+// ตัวอย่างสมมติสร้างจากกฎในตาราง KPM เท่านั้น ไม่ใช่เสียงจริงของผู้พูด
+const DEMO_EX = { w01: "namɔ", w02: "sajɔ", w03: "tahuŋ", w04: "kawɛ̃", w05: "asɣamɔ", w06: "tiŋɡa", w07: "bəɣasa", w08: "bəlia", s01: "namɔ sajɔ siti", s03: "sajɔ tiŋɡa di asɣamɔ" };
+function chars(w) {
+  const o = []; let tie = false;
+  for (const ch of w) {
+    if (/[\u0300-\u036f\u0361\u02d0]/.test(ch) && o.length) { o[o.length - 1] += ch; tie = ch === "\u0361"; }
+    else if (tie) { o[o.length - 1] += ch; tie = false; }
+    else o.push(ch);
+  }
+  return o;
+}
+function tokenize(x) {
+  const ch = x.replace(/[\[\]\/ˈˌ.]/g, " ").trim().split(/\s+/).filter(Boolean);
+  return ch.every(c => chars(c).length <= 2) ? ch : ch.flatMap(chars);
+}
+(function () {
+  const sel = $("dsel");
+  ITEMS.forEach((it, i) => sel.add(new Option((i + 1) + ". " + it.rumi, i)));
+  const upd = () => { $("dtgt").textContent = "มาตรฐาน: [" + ITEMS[sel.value].ph + "]"; $("dout").innerHTML = ""; $("din").value = ""; };
+  sel.onchange = upd; upd();
+  $("dex").onclick = () => {
+    const id = ITEMS[sel.value].id; $("din").value = DEMO_EX[id] || "";
+    $("dout").innerHTML = DEMO_EX[id] ? "" : '<span class="note">ข้อนี้ยังไม่มีตัวอย่างสมมติ พิมพ์เองได้</span>';
+  };
+  $("dgo").onclick = () => {
+    const toks = tokenize($("din").value);
+    if (!toks.length) { $("dout").innerHTML = '<span class="warn">พิมพ์ IPA ที่ได้ยินก่อน</span>'; return; }
+    const k = kpm(toks.join(" ")), c = compare(ITEMS[sel.value], k.toks);
+    $("dout").innerHTML = `IPA ที่ได้ยิน (สัญกรณ์ KPM): <span class="ipa">[${esc(k.str)}]</span>${cmpHTML(c)}` +
+      (k.off.length ? `<span class="warn">นอกชุด KPM: ${esc(k.off.join(" "))}</span><br>` : "") +
+      '<span class="note">แถวบน = มาตรฐาน แถวล่าง = ที่ได้ยิน · ฟ้า = ตรงรูป KPM ตามตาราง · แดง = ต่างแบบอื่น · ∅ = ไม่มีเสียง</span>';
+  };
+})();
+</script>
+</body>
+</html>
